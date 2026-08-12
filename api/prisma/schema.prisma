@@ -3,6 +3,11 @@ generator client {
   // El cliente se genera dentro de src/ y no en node_modules, igual que en auth-server: así
   // es visible en el árbol del proyecto y no desaparece con un `npm ci`. Está gitignorado.
   output   = "../src/generated/prisma"
+  // Prisma 7 genera ESM por defecto, y entonces el cliente usa `import.meta.url`. Ese fichero
+  // acaba compilado dentro de dist/, y ahí Node lo detecta como ESM por la sintaxis mientras
+  // el resto del build es CommonJS: al arrancar muere con "exports is not defined in ES module
+  // scope". Solo se nota con `node dist/index.js`, no con tsx en desarrollo.
+  moduleFormat = "cjs"
 }
 
 // Desde Prisma 7, la URL de conexión ya no va aquí: la CLI la lee de prisma.config.ts y el

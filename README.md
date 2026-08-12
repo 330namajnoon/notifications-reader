@@ -30,10 +30,13 @@ Cada subproyecto tiene su `CLAUDE.md` con los detalles.
 ```bash
 cd api
 cp .env.example .env     # ajusta DATABASE_URL
-npm install
+npm install              # el postinstall genera el cliente de Prisma
 npm run db:migrate:deploy
 npm run pm2:start
 ```
+
+El `postinstall` (`prisma generate`) no es decorativo: el cliente se genera en `src/generated/`
+y no se versiona, así que en un clone limpio `tsc` no compila sin él.
 
 La base `notifications_reader` y su usuario ya están creados en el MariaDB de `sinul.es`.
 

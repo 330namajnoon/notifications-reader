@@ -60,7 +60,7 @@ class NotificationCaptureService : NotificationListenerService() {
             title = titulo,
             text = texto,
             subText = subTexto,
-            category = notificacion.category,
+            category = categoriaDe(notificacion),
             postedAt = sbn.postTime,
         )
 
@@ -79,6 +79,15 @@ class NotificationCaptureService : NotificationListenerService() {
             SyncScheduler.encolarAhora(applicationContext)
         }
     }
+
+    /**
+     * WhatsApp (y no es la única) deja `category` a null en la notificación principal y solo la
+     * rellena en `publicVersion`, la copia reducida que se enseña en la pantalla de bloqueo.
+     * Comprobado con `dumpsys notification`: las mismas notificaciones que llegan sin categoría
+     * traen `category=msg` ahí dentro.
+     */
+    private fun categoriaDe(notificacion: Notification): String? =
+        notificacion.category ?: notificacion.publicVersion?.category
 
     /**
      * El nombre visible de la app ("Telegram") solo lo sabe el móvil: el servidor únicamente
