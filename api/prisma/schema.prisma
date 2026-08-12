@@ -1,0 +1,46 @@
+generator client {
+  provider = "prisma-client"
+  // El cliente se genera dentro de src/ y no en node_modules, igual que en auth-server: así
+  // es visible en el árbol del proyecto y no desaparece con un `npm ci`. Está gitignorado.
+  output   = "../src/generated/prisma"
+}
+
+// Desde Prisma 7, la URL de conexión ya no va aquí: la CLI la lee de prisma.config.ts y el
+// cliente la recibe por el adapter (src/config/prisma.ts). Poner `url` en este bloque hace
+// fallar cualquier comando con un P1012.
+datasource db {
+  provider = "mysql"
+}
+
+/// Una notificación capturada por la app Android y reenviada aquí.
+///
+/// El `@@unique` es lo que hace el endpoint idempotente: la app reintenta lotes que quizá ya
+/// se guardaron (respuesta perdida, timeout de red), y sin esa restricción cada timeout
+/// duplicaría notificaciones para siempre. El trío (userSub, notifKey, postedAt) identifica
+/// una notificación concreta: `key` sola no basta porque Android la reutiliza cuando una app
+/// actualiza una notificación existente, y ahí sí queremos guardar la versión nueva.
+model Notification {
+  id          String   @id @default(uuid())
+  /// Claim `sub` del JWT. Sale siempre del token, nunca del body: el cliente no elige de
+  /// quién son los datos que manda.
+  userSub     String   @db.VarChar(191)
+  /// Identificador del dispositivo, para distinguir móviles del mismo usuario.
+  deviceId    String   @db.VarChar(191)
+  packageName String   @db.VarChar(191)
+  /// Nombre visible de la app ("Telegram"), que solo el móvil conoce.
+  appLabel    String?  @db.VarChar(191)
+  /// StatusBarNotification.key
+  notifKey    String   @db.VarChar(191)
+  title       String?  @db.Text
+  text        String?  @db.Text
+  subText     String?  @db.Text
+  category    String?  @db.VarChar(64)
+  /// Cuándo la publicó Android (sbn.postTime), no cuándo llegó aquí.
+  postedAt    DateTime
+  receivedAt  DateTime @default(now())
+
+  @@unique([userSub, notifKey, postedAt])
+  @@index([userSub, postedAt])
+  @@index([userSub, packageName])
+  @@map("notifications")
+}

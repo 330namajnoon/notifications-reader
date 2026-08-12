@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Una campana sencilla. El contenido de un icono adaptativo debe caber en el círculo
+     central de 72dp del lienzo de 108dp; por eso el grupo va escalado y centrado. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <group
+        android:pivotX="54"
+        android:pivotY="54"
+        android:scaleX="1.6"
+        android:scaleY="1.6">
+        <path
+            android:fillColor="#FFFFFF"
+            android:pathData="M54,66c2.2,0 4,-1.8 4,-4h-8C50,64.2 51.8,66 54,66zM66,54v-9c0,-5.5 -3.4,-10.2 -8.5,-11.6v-1.2c0,-1.9 -1.6,-3.5 -3.5,-3.5s-3.5,1.6 -3.5,3.5v1.2C45.4,34.8 42,39.5 42,45v9l-3,3v2h30v-2L66,54z" />
+    </group>
+</vector>

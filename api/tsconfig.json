@@ -1,0 +1,35 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "lib": ["ES2022"],
+
+    // CommonJS porque sm-express-server es CJS: mezclarlo con ESM obliga a interop y a poner
+    // .js en cada import sin ganar nada. "node18" es el modo moderno que emite CommonJS
+    // cuando el package.json no declara "type": "module", y trae su propia resolución
+    // (la antigua "node10" fue eliminada en TypeScript 6).
+    "module": "node18",
+
+    // Sin `baseUrl` (eliminado en TypeScript 6): las rutas de `paths` se resuelven desde la
+    // carpeta de este tsconfig, por eso llevan "./".
+    "paths": { "@/*": ["./src/*"] },
+
+    "rootDir": "src",
+    "outDir": "dist",
+
+    "esModuleInterop": true,
+    "forceConsistentCasingInFileNames": true,
+    "resolveJsonModule": true,
+    "skipLibCheck": true,
+
+    "strict": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "noImplicitReturns": true,
+    "noFallthroughCasesInSwitch": true,
+
+    "sourceMap": true,
+    "declaration": false
+  },
+  "include": ["src/**/*.ts"],
+  "exclude": ["node_modules", "dist"]
+}

@@ -1,0 +1,12 @@
+# Android
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+android/.kotlin/
+*.apk
+*.keystore
+
+# Node / API — cada subproyecto tiene además el suyo
+node_modules/
+.DS_Store

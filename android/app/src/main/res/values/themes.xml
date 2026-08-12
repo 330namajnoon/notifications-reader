@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- El tema de verdad lo aplica Compose (MaterialTheme). Este solo existe para que la
+         ventana no parpadee con el fondo del sistema antes del primer frame, por eso hereda
+         de un tema de plataforma y no arrastra la dependencia de Material Components. -->
+    <style name="Theme.NotificationsReader" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:statusBarColor">@android:color/transparent</item>
+    </style>
+</resources>
