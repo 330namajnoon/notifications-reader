@@ -62,7 +62,24 @@ export function requireAuth(req: Request, res: Response, next: NextFunction) {
         return;
       }
 
-      req.user = { sub: decoded.sub as string, email: decoded.email as string | undefined };
+      // Un token del grant client_credentials no tiene cuenta detrás: oidc-provider pone
+      // `sub: sub || clientId` (lib/models/formats/jwt.js), así que su `sub` es en realidad
+      // el `client_id`. Si es el cliente de confianza configurado (bellatools-service,
+      // llamando en nombre del único dueño de esta API — ver auth-server/CLAUDE.md, sección
+      // "Client credentials"), se remapea al sub real; cualquier otro client_id cae al caso
+      // normal de abajo y usa el sub del token tal cual.
+      const clientId = decoded.client_id as string | undefined;
+      const esServicioDeConfianza =
+        env.serviceTrustedClientId !== "" && clientId === env.serviceTrustedClientId;
+
+      if (esServicioDeConfianza && env.serviceOwnerSub === "") {
+        res.status(401).json({ error: "Access token inválido" });
+        return;
+      }
+
+      req.user = esServicioDeConfianza
+        ? { sub: env.serviceOwnerSub }
+        : { sub: decoded.sub as string, email: decoded.email as string | undefined };
       next();
     },
   );

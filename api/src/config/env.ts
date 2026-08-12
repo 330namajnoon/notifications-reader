@@ -18,6 +18,12 @@ const envSchema = z.object({
   // audience a verificar coincide con el issuer. Ver references/auth-oauth.md del skill.
   AUTH_ISSUER: z.string().url().default("https://auth.sinul.es"),
 
+  // Cliente de confianza que llama con el grant client_credentials (sin usuario detrás) del
+  // auth-server, en nombre del único dueño de esta API. Ambos vacíos por defecto = la vía de
+  // confianza queda desactivada y solo valen los tokens de login normales. Ver requireAuth.ts.
+  SERVICE_TRUSTED_CLIENT_ID: z.string().default(""),
+  SERVICE_OWNER_SUB: z.string().default(""),
+
   CORS_ORIGINS: z
     .string()
     .default("")
@@ -40,5 +46,7 @@ export const env = {
   staticDir: parsed.data.STATIC_DIR,
   databaseUrl: parsed.data.DATABASE_URL,
   authIssuer: parsed.data.AUTH_ISSUER,
+  serviceTrustedClientId: parsed.data.SERVICE_TRUSTED_CLIENT_ID,
+  serviceOwnerSub: parsed.data.SERVICE_OWNER_SUB,
   corsOrigins: parsed.data.CORS_ORIGINS,
 } as const;

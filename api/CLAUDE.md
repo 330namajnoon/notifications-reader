@@ -100,6 +100,19 @@ El cliente OAuth de la app está registrado como `notifications-reader-android` 
 `auth-server/packages/api/src/config/clients.ts` (`application_type: "native"`, redirect
 `es.sinul.notificationsreader:/oauth2redirect`).
 
+### Cliente de confianza (llamadas backend-a-backend)
+
+`bellatools` (`../bellatools`) llama a `GET /notifications` desde su tool MCP
+`get_notifications`, en nombre del único usuario de esta API, sin login interactivo: usa el
+grant `client_credentials` del auth-server con el cliente `bellatools-service`
+(`auth-server/CLAUDE.md`, sección "Client credentials"). Ese token no tiene cuenta real
+detrás — `oidc-provider` pone `sub: sub || clientId`, así que su `sub` es el `client_id`.
+`requireAuth.ts` reconoce `SERVICE_TRUSTED_CLIENT_ID` y remapea el `sub` efectivo a
+`SERVICE_OWNER_SUB` (el `id` real en `users`), para que las notificaciones devueltas sean
+las del dueño de la cuenta y no las de un usuario `bellatools-service` inexistente. Con
+cualquiera de las dos variables vacía, esta vía queda desactivada y solo valen los tokens de
+login normales (el caso de la app Android, sin cambios).
+
 ## Base de datos
 
 MariaDB en el servidor (`ssh -p 5353 sinul.es`, misma instancia que kitchen y auth-server,
